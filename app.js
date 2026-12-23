@@ -12,7 +12,7 @@
   // ---- photos
   const cache = {}, loader = new T.TextureLoader();
   // photos travel in one file per project (p/water1.json) and one of first photos per element (p/water.json)
-  const packs = {}, home = {}, pack = n => packs[n] || (packs[n] = fetch(`p/${n}.json?v=1798015326`).then(r => r.ok ? r.json() : Promise.reject(r.status)).catch(() => { delete packs[n]; return {}; }));
+  const packs = {}, home = {}, pack = n => packs[n] || (packs[n] = fetch(`p/${n}.json?v=1798016013`).then(r => r.ok ? r.json() : Promise.reject(r.status)).catch(() => { delete packs[n]; return {}; }));
   const url = src => home[src] ? pack(home[src]).then(o => o[src] || src) : Promise.resolve(src);
   const tex = src => cache[src] || (cache[src] = url(src).then(u => new Promise(ok => loader.load(u, t => { const gl2 = R.capabilities.isWebGL2; t.generateMipmaps = gl2; t.minFilter = gl2 ? T.LinearMipmapLinearFilter : T.LinearFilter; t.asp = t.image.width / t.image.height; ok(t); }, undefined, () => { blank.asp = 1; ok(blank); }))));
   const drop = src => { if (cache[src]) { cache[src].then(t => t !== blank && t.dispose()); delete cache[src]; } };
@@ -28,7 +28,7 @@
   const U = (m, k) => M[m].uniforms[k];
   const FIRST = Promise.all(Object.entries({ uSteel: 'steel', uRoom: 'room', uSoft: 'soft', uL1: 'led1', uL2: 'led2', uO1: 'led1o', uO2: 'led2o' }).map(([u, n]) => tex(n + '.jpg').then(t => { U('room', u).value = t; })));
   const covers = {};
-  const loadEl = k => covers[k] || (setTimeout(() => pack(k), 1500), covers[k] = tex(k + '.jpg?v=1798015326').then(t => { U(k, 'uPic').value = t; }));
+  const loadEl = k => covers[k] || (setTimeout(() => pack(k), 1500), covers[k] = tex(k + '.jpg?v=1798016013').then(t => { U(k, 'uPic').value = t; }));
 
   // ---- size
   let tx = [], looks = [];
@@ -172,7 +172,9 @@
   stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up); stage.addEventListener('contextmenu', e => e.preventDefault());
   stage.addEventListener('dragstart', e => e.preventDefault());
   const near = (k, x, y, m) => { let b = -1, d = m; spots(k).forEach((s, i) => { const q = Math.hypot(s[0] - x, (s[1] - y) / G.uA.value); if (q < d) { d = q; b = i; } }); return b; };
-  const hit = (x, y) => { const i = near(el, x, y, .1); return i >= 0 ? i : bands(el).findIndex(b => x > b[0] && x < b[2] && y > b[1] && y < b[3]); };
+  // which pane was touched: its outline first, then the nearest title
+  const inside = (poly, x, y) => { let c = false; const q = poly.split(' ').map(t => t.split(',').map(Number)); for (let i = 0, j = q.length - 1; i < q.length; j = i++) if (q[i][1] > y !== q[j][1] > y && x < (q[j][0] - q[i][0]) * (y - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0]) c = !c; return c; };
+  const hit = (x, y) => { const m = look(el), i = ELEMENTS[el].projects.findIndex(p => inside(p.poly, m[0] + x * m[2], m[1] + y * m[3])); return i >= 0 ? i : near(el, x, y, .1); };
   let wheelT = 0;
   stage.addEventListener('wheel', e => { e.preventDefault(); const n = performance.now(); if (view === 'reel') { const s = under(); if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { s.fx = clamp(s.fx + e.deltaX / SW * .7, .03, .97); return; } if (Math.abs(e.deltaY) > 12 && n - wheelT > 620) { wheelT = n; turn(e.deltaY > 0 ? 1 : -1); } } else if (view === 'invite' && e.deltaY > 8) { wheelT = n; begin(); } else if (view === 'story' && e.deltaY > 8 && n - wheelT > 700) { wheelT = n; next(); } else if (view === 'room' && e.deltaY > 12 && n - wheelT > 900) { wheelT = n; outro(); } else if (view === 'out' && e.deltaY < -12 && n - wheelT > 900) { wheelT = n; back(); } }, { passive: false });
   addEventListener('keydown', e => { if (e.key === 'Escape') back(); if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { const d = e.key === 'ArrowDown' ? 1 : -1; if (view === 'reel') { e.preventDefault(); turn(d); } else if (view === 'invite') begin(); else if (view === 'story') next(); else if (view === 'room' && d > 0) outro(); else if (view === 'out' && d < 0) back(); } });
