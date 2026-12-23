@@ -28,7 +28,7 @@
   const U = (m, k) => M[m].uniforms[k];
   const FIRST = Promise.all(Object.entries({ uSteel: 'steel', uRoom: 'room', uSoft: 'soft', uL1: 'led1', uL2: 'led2', uO1: 'led1o', uO2: 'led2o' }).map(([u, n]) => tex(n + '.jpg').then(t => { U('room', u).value = t; })));
   const covers = {};
-  const loadEl = k => covers[k] || (setTimeout(() => pack(k), 1500), covers[k] = tex(k + '.jpg').then(t => { U(k, 'uPic').value = t; }));
+  const loadEl = k => covers[k] || (setTimeout(() => pack(k), 1500), covers[k] = tex(k + '.jpg?v=1798014533').then(t => { U(k, 'uPic').value = t; }));
 
   // ---- size
   let tx = [], looks = [];
